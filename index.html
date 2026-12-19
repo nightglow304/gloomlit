@@ -31,7 +31,9 @@ button.main{background:var(--rose);color:#fff;border-color:var(--rose)}
 button:disabled{opacity:.45;cursor:default}
 .note{color:var(--dim);font-size:14px;margin:6px 0 0}
 #status{min-height:24px;color:#ffb3bf;margin-top:10px}
-.stage{background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:9/16;width:100%;max-width:360px;margin:0 auto}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:9/16;width:100%;max-width:360px;margin:0 auto}
+.ig{position:absolute;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 6px,transparent 6px 12px);border:1px dashed rgba(255,255,255,.25)}
+.ig.r{right:0;top:44%;width:14.8%;bottom:0}.ig.b{left:0;right:14.8%;bottom:0;height:23%}.ig.t{left:0;right:0;top:0;height:11%}
 .stage canvas,.stage video{width:100%;height:100%;display:block}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;width:0;background:var(--rose)}
@@ -69,6 +71,10 @@ Jahan izzat na mil paaye wahan chahat haar jati hai</textarea>
     <div class="teach"><input id="r2" placeholder="Roman, e.g. sanam" autocapitalize="off" autocorrect="off"><input id="u2" placeholder="اردو" dir="rtl"><button id="addWord" type="button">Save</button></div>
   </details>
 
+  <label>Poet / name shown on the reel</label>
+  <div class="chips" id="poets"></div>
+  <input id="poetOther" placeholder="Type the poet's name" autocapitalize="words" hidden style="margin-top:8px;width:100%;font-size:16px;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:48px">
+
   <label>Series</label>
   <div class="chips" id="themes"></div>
 
@@ -76,7 +82,8 @@ Jahan izzat na mil paaye wahan chahat haar jati hai</textarea>
 </section>
 
 <section class="side">
-  <div class="stage"><canvas id="cv" width="1080" height="1920" aria-label="Reel preview"></canvas></div>
+  <div class="stage"><canvas id="cv" width="1080" height="1920" aria-label="Reel preview"></canvas><div class="ig r"></div><div class="ig b"></div><div class="ig t"></div></div>
+  <p class="note" style="text-align:center"><label style="display:inline;font-weight:400;margin:0"><input type="checkbox" id="guides" checked style="vertical-align:middle"> Show where Instagram's buttons go</label> (striped, not in the video)</p>
   <div class="bar"><i id="prog"></i></div>
   <div class="row" style="justify-content:center">
     <button id="make" class="main" type="button">Make video</button>
@@ -97,6 +104,15 @@ const cv=$("cv"),ctx=cv.getContext("2d");
 const SANS='Arial,"Liberation Sans",Helvetica,sans-serif',URDU='"Noto Nastaliq Urdu",serif';
 let theme=0;
 
+// ---- poet chips ----
+const POETS=["Gloomlit","Jaun Elia","Ahmad Faraz","Mirza Ghalib","Allama Iqbal","Other…"];
+let poet=0;const pc=$("poets");
+POETS.forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=n;b.style.borderColor="#e8344f";
+  b.onclick=()=>{poet=i;paintPoets();layout();saveDraft();if(i===POETS.length-1)$("poetOther").focus()};pc.appendChild(b)});
+function paintPoets(){[...pc.children].forEach((b,i)=>{b.setAttribute("aria-pressed",i===poet);b.style.background=i===poet?"#e8344f":"transparent";b.style.color=i===poet?"#fff":""});$("poetOther").hidden=poet!==POETS.length-1}
+function poetName(){return poet===POETS.length-1?($("poetOther").value.trim()||"Gloomlit"):POETS[poet]}
+paintPoets();
+$("guides").onchange=()=>document.querySelectorAll(".ig").forEach(e=>e.hidden=!$("guides").checked);
 // ---- theme chips ----
 const chips=$("themes");
 THEMES.forEach(([n,c],i)=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=n;b.style.borderColor=`rgb(${c})`;
@@ -149,7 +165,8 @@ function putAvatar(g,cx,cy,av,t){
 }
 
 // ---- text layout (same as the approved videos) ----
-const F_TEXT=`42px ${SANS}`,F_NAME=`bold 36px ${SANS}`,F_TAG=`bold 26px ${SANS}`,F_URDU=`40px ${URDU}`;
+const AV0=100,RP0=13;
+let F_TEXT=`42px ${SANS}`,F_URDU=`40px ${URDU}`;const F_NAME=`bold 36px ${SANS}`,F_TAG=`bold 26px ${SANS}`;
 function tl(s,f){ctx.font=f;return ctx.measureText(s).width}
 function wrap(text,maxw,f){const out=[];
   for(const para of text.split("\n")){const words=para.trim().split(/\s+/).filter(Boolean);if(!words.length){out.push("");continue}
@@ -160,20 +177,27 @@ function wrap(text,maxw,f){const out=[];
   while(out.length&&out[out.length-1]==="")out.pop();return out}
 let L={};
 function layout(){
-  const lines=wrap($("roman").value,W-100,F_TEXT),ul=$("urdu").value.trim()?wrap($("urdu").value,W-100,F_URDU):[];
+  // Instagram covers the right side (like/comment buttons) and the bottom (caption), so keep text inside this box
+  const SX=60,SW=860,SY=250,SH=1230;
+  // if a line is only a bit too long, shrink the text slightly (42px -> 36px) instead of breaking the line
+  const fit=(txt,big,small,face)=>{const ls=txt.split("\n").map(x=>x.trim()).filter(Boolean);let px=big;
+    while(px>small&&ls.some(l=>tl(l,`${px}px ${face}`)>SW))px--;return `${px}px ${face}`};
+  F_TEXT=fit($("roman").value,42,36,SANS);F_URDU=fit($("urdu").value,40,34,URDU);
+  const lines=wrap($("roman").value,SW,F_TEXT),ul=$("urdu").value.trim()?wrap($("urdu").value,SW,F_URDU):[];
+  const name=poetName();let npx=36;while(npx>24&&AV0+2*RP0+24+tl(name,`bold ${npx}px ${SANS}`)+24+tl(THEMES[theme][0],F_TAG)+36>SW)npx-=2;const nameF=`bold ${npx}px ${SANS}`;
   const [tag,acc]=THEMES[theme],AV=100,RP=13,lh=58,ulh=92,gap=ul.length?34:0;
-  const textH=lines.length*lh+(ul.length?gap+ul.length*ulh:0),blockH=AV+2*RP+22+textH,top=H/2-blockH/2;
-  const headW=AV+2*RP+24+tl(NAME,F_NAME)+24+tl(tag,F_TAG)+36;
+  const textH=lines.length*lh+(ul.length?gap+ul.length*ulh:0),blockH=AV+2*RP+22+textH,top=Math.max(SY-40,SY+SH/2-blockH/2);
+  const headW=AV+2*RP+24+tl(name,nameF)+24+tl(tag,F_TAG)+36;
   const bw=Math.max(headW,...lines.map(l=>tl(l,F_TEXT)),...ul.map(l=>tl(l,F_URDU)));
-  L={lines,ul,tag,acc,AV,RP,lh,ulh,gap,top,bw,margin:Math.floor((W-bw)/2)};
+  L={lines,ul,tag,acc,AV,RP,lh,ulh,gap,top,bw,name,nameF,margin:Math.floor(SX+(SW-Math.min(bw,SW))/2)};
 }
 function drawPost(t){
-  const {lines,ul,tag,acc,AV,RP,lh,ulh,gap,top,bw,margin}=L;
+  const {lines,ul,tag,acc,AV,RP,lh,ulh,gap,top,bw,name,nameF,margin}=L;
   ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
   const cy=top+RP+AV/2,tx=margin+AV+2*RP+24;
   ctx.textBaseline="middle";ctx.textAlign="left";ctx.direction="ltr";
-  ctx.font=F_NAME;ctx.fillStyle="#fff";ctx.fillText(NAME,tx,cy);
-  const px=tx+tl(NAME,F_NAME)+24,pw=tl(tag,F_TAG)+36;
+  ctx.font=nameF;ctx.fillStyle="#fff";ctx.fillText(name,tx,cy);
+  const px=tx+tl(name,nameF)+24,pw=tl(tag,F_TAG)+36;
   ctx.strokeStyle=`rgb(${acc})`;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(px,cy-22,pw,44,22):ctx.rect(px,cy-22,pw,44);ctx.stroke();
   ctx.font=F_TAG;ctx.fillStyle=`rgb(${acc})`;ctx.textAlign="center";ctx.fillText(tag,px+pw/2,cy+1);
   ctx.textAlign="left";ctx.textBaseline="top";ctx.font=F_TEXT;ctx.fillStyle="rgb(240,240,240)";
@@ -185,10 +209,10 @@ function drawPost(t){
 }
 function drawEnd(t){
   ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
-  putAvatar(ctx,W/2,H/2-150,220,t);
+  putAvatar(ctx,W/2-80,H/2-250,220,t);
   ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="ltr";
-  ctx.font=`bold 64px ${SANS}`;ctx.fillStyle="#fff";ctx.fillText("Follow "+NAME,W/2,H/2+60);
-  ctx.font=`38px ${SANS}`;ctx.fillStyle=`rgb(${L.acc})`;ctx.fillText("for more shayari",W/2,H/2+135);ctx.textAlign="left";
+  ctx.font=`bold 64px ${SANS}`;ctx.fillStyle="#fff";ctx.fillText("Follow "+NAME,W/2-80,H/2-40);
+  ctx.font=`38px ${SANS}`;ctx.fillStyle=`rgb(${L.acc})`;ctx.fillText("for more shayari",W/2-80,H/2+35);ctx.textAlign="left";
 }
 function frame(t){
   drawPost(t);
@@ -200,10 +224,10 @@ function frame(t){
 // ---- live preview ----
 let recording=false,t0=performance.now();
 function loop(now){if(!recording)frame(((now-t0)/1000)%DUR);requestAnimationFrame(loop)}
-function saveDraft(){try{localStorage.setItem("gl-draft",JSON.stringify({roman:$("roman").value,urdu:$("urdu").value,theme,end:$("endcard").checked}))}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem("gl-draft")||"null");if(d){$("roman").value=d.roman;$("urdu").value=d.urdu;theme=d.theme|0;$("endcard").checked=d.end!==false;paintChips()}}catch(e){}
-["roman","urdu"].forEach(id=>$(id).addEventListener("input",()=>{layout();saveDraft()}));$("endcard").addEventListener("change",saveDraft);
-document.fonts.load(F_URDU,"محبت").then(layout,layout);
+function saveDraft(){try{localStorage.setItem("gl-draft",JSON.stringify({roman:$("roman").value,urdu:$("urdu").value,theme,poet,other:$("poetOther").value,end:$("endcard").checked}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem("gl-draft")||"null");if(d){$("roman").value=d.roman;$("urdu").value=d.urdu;theme=d.theme|0;poet=Math.min(d.poet|0,POETS.length-1);$("poetOther").value=d.other||"";paintPoets();$("endcard").checked=d.end!==false;paintChips()}}catch(e){}
+["roman","urdu","poetOther"].forEach(id=>$(id).addEventListener("input",()=>{layout();saveDraft()}));$("endcard").addEventListener("change",saveDraft);
+document.fonts.load(`40px ${URDU}`,"محبت").then(layout,layout);
 layout();requestAnimationFrame(loop);
 
 // ---- record the 6-second video ----
