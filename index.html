@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gloomlit reel maker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gloomlit">
+<meta name="theme-color" content="#0b0507">
+<style>@font-face{font-family:"Noto Nastaliq Urdu";src:url("fonts/NotoNastaliqUrdu.ttf") format("truetype");font-display:block}</style>
+<style>
+:root{color-scheme:dark;--bg:#0b0507;--panel:#150a0d;--line:#3a1c22;--ink:#f3ecec;--dim:#b9a7aa;--rose:#e8344f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.side{position:sticky;top:16px}}
+h1{font-size:32px;line-height:1.1;margin:0 0 4px}
+.sub{color:var(--dim);margin:0 0 18px}
+label{display:block;font-weight:600;margin:16px 0 6px}
+textarea,select{width:100%;font-size:16px;line-height:1.5;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:120px;resize:vertical}
+#urdu{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;line-height:2.2;min-height:150px}
+textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+button{font-weight:600;font-size:16px;font-family:inherit;min-height:48px;padding:0 20px;border-radius:24px;border:1px solid var(--rose);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--rose);color:#fff;border-color:var(--rose)}
+button:disabled{opacity:.45;cursor:default}
+.note{color:var(--dim);font-size:14px;margin:6px 0 0}
+#status{min-height:24px;color:#ffb3bf;margin-top:10px}
+.stage{background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:9/16;width:100%;max-width:360px;margin:0 auto}
+.stage canvas,.stage video{width:100%;height:100%;display:block}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--rose)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;font-size:15px}
+.chip[aria-pressed=true]{color:#000}
+.teach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.teach input{width:100%;font-size:16px;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:48px}
+#u2{font-family:"Noto Nastaliq Urdu",serif;direction:rtl}
+#guess{color:#ffcf8a}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <h1>Gloomlit reel maker</h1>
+  <p class="sub">Type a poem, tap “Make Urdu”, pick a series, make a 6-second reel. Works offline.</p>
+
+  <label for="roman">Roman Urdu poem</label>
+  <textarea id="roman">Mohabbat kar ke dekha hai mohabbat haar jati hai
+Jahan izzat na mil paaye wahan chahat haar jati hai</textarea>
+  <p class="note">Press enter where you want a new line. Long lines wrap on their own.</p>
+
+  <label for="urdu">Urdu (Nastaliq) — optional</label>
+  <textarea id="urdu" dir="rtl">محبت کر کے دیکھا ہے محبت ہار جاتی ہے
+جہاں عزت نہ مل پائے وہاں چاہت ہار جاتی ہے</textarea>
+  <div class="row">
+    <button id="toUrdu" type="button">Make Urdu</button>
+    <button id="clearUrdu" type="button">No Urdu</button>
+  </div>
+  <p class="note" id="urduNote">The app knows hundreds of common words. Any word it had to guess is listed below — check those and fix them in the box.</p>
+  <p class="note" id="guess"></p>
+  <details style="margin-top:8px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Teach the app a word</summary>
+    <p class="note">If a word comes out wrong, teach it once and the app remembers it on this phone.</p>
+    <div class="teach"><input id="r2" placeholder="Roman, e.g. sanam" autocapitalize="off" autocorrect="off"><input id="u2" placeholder="اردو" dir="rtl"><button id="addWord" type="button">Save</button></div>
+  </details>
+
+  <label>Series</label>
+  <div class="chips" id="themes"></div>
+
+  <label><input type="checkbox" id="endcard" checked style="width:20px;height:20px;vertical-align:middle;margin-right:8px">“Follow Gloomlit” end card</label>
+</section>
+
+<section class="side">
+  <div class="stage"><canvas id="cv" width="1080" height="1920" aria-label="Reel preview"></canvas></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="row" style="justify-content:center">
+    <button id="make" class="main" type="button">Make video</button>
+    <button id="save" type="button" hidden>Save video</button>
+  </div>
+  <p id="status" role="status"></p>
+  <video id="out" controls playsinline hidden style="width:100%;max-width:360px;border-radius:16px;margin:0 auto;display:block"></video>
+</section>
+</main>
+
+<script src="translit.js"></script>
+<script>
+{
+const W=1080,H=1920,DUR=6,END=1.2,NAME="Gloomlit";
+const THEMES=[["Mohabbat",[235,60,80]],["Dosti",[245,170,60]],["Sabr",[220,190,120]],["Deen",[120,200,160]],["Dard",[130,160,220]],["Zindagi",[190,140,230]]];
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d");
+const SANS='Arial,"Liberation Sans",Helvetica,sans-serif',URDU='"Noto Nastaliq Urdu",serif';
+let theme=0;
+
+// ---- theme chips ----
+const chips=$("themes");
+THEMES.forEach(([n,c],i)=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=n;b.style.borderColor=`rgb(${c})`;
+  b.onclick=()=>{theme=i;paintChips();layout();saveDraft()};chips.appendChild(b)});
+function paintChips(){[...chips.children].forEach((b,i)=>{b.setAttribute("aria-pressed",i===theme);b.style.background=i===theme?b.style.borderColor:"transparent"})}
+paintChips();
+
+// ---- rose avatar (drawn per frame on a small canvas) ----
+const S=320,rc=document.createElement("canvas");rc.width=rc.height=S;const r=rc.getContext("2d");
+const hc=document.createElement("canvas");hc.width=hc.height=S;const h=hc.getContext("2d");
+const lerp=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+function petal(g,cx,cy,ang,len,wid,hy){g.beginPath();for(let i=0;i<=24;i++){const t=i/24*Math.PI,rr=len*Math.pow(Math.sin(t),.8),a=ang+(t-Math.PI/2)*wid;const x=cx+rr*Math.cos(a),y=hy+(cy+rr*Math.sin(a)-hy)*.88;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const SP=Array.from({length:22},()=>[.1+rnd()*.8,rnd(),.08+rnd()*.08]);
+function drawRose(t){
+  const pulse=.5+.5*Math.sin(t*2*Math.PI/4);
+  const bg=r.createRadialGradient(S*.5,S*.42,0,S*.5,S*.42,S*.62);
+  bg.addColorStop(0,`rgb(${Math.round(25+150*(.55+.6*pulse)*.9)},24,22)`);bg.addColorStop(1,"#19060a");
+  r.fillStyle=bg;r.fillRect(0,0,S,S);
+  const sway=Math.sin(t*2*Math.PI/3)*.12,hx=S*.5+Math.sin(sway)*S*.25,hy=S*.4;
+  const stem=[];for(let k=0;k<=20;k++)stem.push([S*.5+Math.sin(sway*(1-k/20))*S*.25*(1-k/20),hy+S*.12+(S*1.05-hy-S*.12)*k/20]);
+  r.strokeStyle="rgb(34,85,38)";r.lineWidth=S*.03;r.beginPath();stem.forEach(([x,y],i)=>i?r.lineTo(x,y):r.moveTo(x,y));r.stroke();
+  [[-1,9,1],[1,14,.85]].forEach(([side,k,sz])=>{const [bx,by]=stem[k];const a=(side>0?-35:215)*Math.PI/180+.1*Math.sin(t*2*Math.PI/3+side);
+    petal(r,bx,by,a,S*.2*sz,.32,by);r.fillStyle="rgb(40,105,45)";r.fill()});
+  const base=S*.3;h.clearRect(0,0,S,S);
+  for(let L=0;L<7;L++){const f=1-L/7,br=1+.12*Math.sin(t*2*Math.PI/2.5-L*.7),R=base*(.25+.85*f)*br,n=L<3?5:4;
+    const rot=L*.9+t*(.35+.08*L)*(L%2?1:-1),c=lerp([205,22,36],[90,0,12],L/7);
+    for(let p=0;p<n;p++){const a=rot+p*2*Math.PI/n,off=R*.12;petal(h,hx+off*Math.cos(a),hy+off*Math.sin(a)*.85,a,R,L<3?.55:.7,hy);
+      h.fillStyle=`rgb(${c})`;h.fill();h.strokeStyle=`rgb(${lerp(c,[255,90,100],.35)})`;h.lineWidth=2;h.stroke()}}
+  h.globalCompositeOperation="source-atop";
+  const sh=h.createRadialGradient(hx,hy,0,hx,hy,base*1.1);sh.addColorStop(0,"rgba(0,0,0,.55)");sh.addColorStop(.7,"rgba(0,0,0,0)");
+  h.fillStyle=sh;h.fillRect(0,0,S,S);
+  const hl=h.createRadialGradient(hx-S*.06,hy-S*.12,0,hx-S*.06,hy-S*.12,S*.22);hl.addColorStop(0,"rgba(255,120,120,.25)");hl.addColorStop(1,"rgba(255,120,120,0)");
+  h.fillStyle=hl;h.fillRect(0,0,S,S);h.globalCompositeOperation="source-over";
+  r.drawImage(hc,0,0);
+  r.strokeStyle="rgb(70,0,10)";r.lineWidth=2;
+  for(let k=0;k<3;k++){r.beginPath();for(let i=0;i<60;i++){const th=i/59*3.6*Math.PI+t*.5+k*2.1,rr=S*.0064*th;const x=hx+rr*Math.cos(th),y=hy+rr*Math.sin(th)*.9;i?r.lineTo(x,y):r.moveTo(x,y)}r.stroke()}
+  SP.forEach(([x0,ph,sp],i)=>{const u=(ph+t*sp)%1,y=S*(1-u),x=x0*S+Math.sin(t*2+i)*S*.02,al=Math.sin(Math.PI*u)*.8;
+    r.fillStyle=`rgba(255,200,170,${al})`;r.beginPath();r.arc(x,y,S*.013,0,7);r.fill()});
+}
+function putAvatar(g,cx,cy,av,t){
+  const k=av/100,R=av/2+8*k;
+  let grad;
+  if(g.createConicGradient){grad=g.createConicGradient(t*3,cx,cy);grad.addColorStop(0,"#ffbe78");grad.addColorStop(.5,"#ff2850");grad.addColorStop(1,"#ffbe78")}
+  else grad="#ff5a5a";
+  g.save();g.strokeStyle=grad;g.lineWidth=5*k;g.shadowColor="rgba(255,70,70,.9)";g.shadowBlur=16*k;
+  for(let i=0;i<2;i++){g.beginPath();g.arc(cx,cy,R,0,7);g.stroke()}g.restore();
+  drawRose(t);
+  g.save();g.beginPath();g.arc(cx,cy,av/2,0,7);g.clip();g.drawImage(rc,cx-av/2,cy-av/2,av,av);g.restore();
+}
+
+// ---- text layout (same as the approved videos) ----
+const F_TEXT=`42px ${SANS}`,F_NAME=`bold 36px ${SANS}`,F_TAG=`bold 26px ${SANS}`,F_URDU=`40px ${URDU}`;
+function tl(s,f){ctx.font=f;return ctx.measureText(s).width}
+function wrap(text,maxw,f){const out=[];
+  for(const para of text.split("\n")){const words=para.trim().split(/\s+/).filter(Boolean);if(!words.length){out.push("");continue}
+    const greedy=lim=>{const o=[];let cur="";for(const w of words){const t=(cur+" "+w).trim();if(tl(t,f)<=lim||!cur)cur=t;else{o.push(cur);cur=w}}o.push(cur);return o};
+    let best=greedy(maxw);const n=best.length;let lim=tl(para.trim(),f)/n;
+    while(lim<maxw){const g=greedy(lim);if(g.length<=n&&Math.max(...g.map(l=>tl(l,f)))<=maxw){best=g;break}lim+=8}
+    out.push(...best)}
+  while(out.length&&out[out.length-1]==="")out.pop();return out}
+let L={};
+function layout(){
+  const lines=wrap($("roman").value,W-100,F_TEXT),ul=$("urdu").value.trim()?wrap($("urdu").value,W-100,F_URDU):[];
+  const [tag,acc]=THEMES[theme],AV=100,RP=13,lh=58,ulh=92,gap=ul.length?34:0;
+  const textH=lines.length*lh+(ul.length?gap+ul.length*ulh:0),blockH=AV+2*RP+22+textH,top=H/2-blockH/2;
+  const headW=AV+2*RP+24+tl(NAME,F_NAME)+24+tl(tag,F_TAG)+36;
+  const bw=Math.max(headW,...lines.map(l=>tl(l,F_TEXT)),...ul.map(l=>tl(l,F_URDU)));
+  L={lines,ul,tag,acc,AV,RP,lh,ulh,gap,top,bw,margin:Math.floor((W-bw)/2)};
+}
+function drawPost(t){
+  const {lines,ul,tag,acc,AV,RP,lh,ulh,gap,top,bw,margin}=L;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  const cy=top+RP+AV/2,tx=margin+AV+2*RP+24;
+  ctx.textBaseline="middle";ctx.textAlign="left";ctx.direction="ltr";
+  ctx.font=F_NAME;ctx.fillStyle="#fff";ctx.fillText(NAME,tx,cy);
+  const px=tx+tl(NAME,F_NAME)+24,pw=tl(tag,F_TAG)+36;
+  ctx.strokeStyle=`rgb(${acc})`;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(px,cy-22,pw,44,22):ctx.rect(px,cy-22,pw,44);ctx.stroke();
+  ctx.font=F_TAG;ctx.fillStyle=`rgb(${acc})`;ctx.textAlign="center";ctx.fillText(tag,px+pw/2,cy+1);
+  ctx.textAlign="left";ctx.textBaseline="top";ctx.font=F_TEXT;ctx.fillStyle="rgb(240,240,240)";
+  let y=top+AV+2*RP+22;for(const l of lines){ctx.fillText(l,margin,y+2);y+=lh}
+  if(ul.length){y+=gap-14;ctx.fillStyle=`rgb(${acc})`;ctx.fillRect(margin,y-1,120,3);y+=14;
+    ctx.font=F_URDU;ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle=`rgb(${lerp([240,240,240],acc,.35)})`;
+    for(const l of ul){ctx.fillText(l,margin+bw,y+6);y+=ulh}ctx.direction="ltr";ctx.textAlign="left"}
+  putAvatar(ctx,margin+RP+AV/2,cy,AV,t);
+}
+function drawEnd(t){
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  putAvatar(ctx,W/2,H/2-150,220,t);
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="ltr";
+  ctx.font=`bold 64px ${SANS}`;ctx.fillStyle="#fff";ctx.fillText("Follow "+NAME,W/2,H/2+60);
+  ctx.font=`38px ${SANS}`;ctx.fillStyle=`rgb(${L.acc})`;ctx.fillText("for more shayari",W/2,H/2+135);ctx.textAlign="left";
+}
+function frame(t){
+  drawPost(t);
+  if($("endcard").checked&&t>DUR-END){const u=Math.min(1,(t-(DUR-END))/.35);
+    const snap=document.createElement("canvas");snap.width=W;snap.height=H;const s=snap.getContext("2d");s.drawImage(cv,0,0);
+    drawEnd(t);ctx.globalAlpha=1-u;ctx.drawImage(snap,0,0);ctx.globalAlpha=1}
+}
+
+// ---- live preview ----
+let recording=false,t0=performance.now();
+function loop(now){if(!recording)frame(((now-t0)/1000)%DUR);requestAnimationFrame(loop)}
+function saveDraft(){try{localStorage.setItem("gl-draft",JSON.stringify({roman:$("roman").value,urdu:$("urdu").value,theme,end:$("endcard").checked}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem("gl-draft")||"null");if(d){$("roman").value=d.roman;$("urdu").value=d.urdu;theme=d.theme|0;$("endcard").checked=d.end!==false;paintChips()}}catch(e){}
+["roman","urdu"].forEach(id=>$(id).addEventListener("input",()=>{layout();saveDraft()}));$("endcard").addEventListener("change",saveDraft);
+document.fonts.load(F_URDU,"محبت").then(layout,layout);
+layout();requestAnimationFrame(loop);
+
+// ---- record the 6-second video ----
+let blob=null,ext="mp4";
+function pickType(){const c=["video/mp4;codecs=avc1.640028","video/mp4","video/webm;codecs=vp9","video/webm"];
+  for(const m of c)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ""}
+$("make").onclick=async()=>{
+  if(!cv.captureStream||!window.MediaRecorder){$("status").textContent="This browser can't record video. Try Safari on iPhone or Chrome on a computer.";return}
+  await document.fonts.ready;layout();
+  const type=pickType();ext=type.includes("mp4")?"mp4":"webm";
+  const stream=cv.captureStream(30),rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:8e6}:{videoBitsPerSecond:8e6});
+  const parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+  recording=true;$("make").disabled=true;$("save").hidden=true;$("out").hidden=true;$("status").textContent="Recording… keep this screen open for 6 seconds.";
+  const start=performance.now();
+  rec.onstop=()=>{recording=false;$("make").disabled=false;$("prog").style.width="0";
+    blob=new Blob(parts,{type:type||"video/webm"});
+    const v=$("out");v.src=URL.createObjectURL(blob);v.hidden=false;
+    $("status").textContent=ext==="mp4"?"Done! Play it below, then tap Save video.":"Done! This browser made a .webm file; Instagram prefers .mp4, so Safari on iPhone works best.";
+    $("save").hidden=false};
+  frame(0);rec.start();
+  const tick=()=>{const t=(performance.now()-start)/1000;
+    if(t>=DUR){frame(DUR-1/30);rec.stop();stream.getTracks().forEach(x=>x.stop());return}
+    frame(t);$("prog").style.width=(t/DUR*100)+"%";requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+};
+
+// ---- save to Photos (share sheet on iPhone) + offline Urdu ----
+$("save").onclick=async()=>{
+  if(!blob)return;
+  const first=($("roman").value.trim().split(/\s+/).slice(0,4).join("_")||"reel").replace(/[^A-Za-z0-9_]/g,"").toLowerCase();
+  const name=`gloomlit_${first}.${ext}`,file=new File([blob],name,{type:blob.type});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});$("status").textContent="Tip: choose “Save Video” to put it in Photos.";return}
+  }catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  $("status").textContent="Saved to your downloads.";
+};
+$("toUrdu").onclick=()=>{
+  const r=romanToUrdu($("roman").value.trim());$("urdu").value=r.text;layout();
+  $("guess").textContent=r.guessed.length?"Check these guessed words: "+r.guessed.join(", "):"All words found in the dictionary.";
+  saveDraft();
+};
+$("addWord").onclick=()=>{
+  const k=$("r2").value.trim().toLowerCase(),v=$("u2").value.trim();if(!k||!v)return;
+  const m=loadMine();m[k]=v;saveMine(m);$("r2").value="";$("u2").value="";$("status").textContent=`Saved: ${k} → ${v}`;
+};
+$("clearUrdu").onclick=()=>{$("urdu").value="";$("guess").textContent="";layout();saveDraft()};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
