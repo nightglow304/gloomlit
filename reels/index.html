@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gloomlit Reels — poetry reel maker</title>
+<title>Reel Maker — poetry &amp; quote reels</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Reels"><meta name="theme-color" content="#0b0507">
+<meta name="apple-mobile-web-app-title" content="Reel Maker"><meta name="theme-color" content="#111318">
 <style>
 @font-face{font-family:"Noto Nastaliq Urdu";src:url("../fonts/NotoNastaliqUrdu.ttf") format("truetype");font-display:block}
-:root{--bg:#0b0507;--panel:#160b0e;--line:#36191f;--ink:#f4ecec;--dim:#b9a7aa;--rose:#e8344f}
+:root{--bg:#111318;--panel:#1a1d24;--line:#2c313c;--ink:#eef1f6;--dim:#a3abb9;--rose:#4f7cff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow-x:clip}
 main{max-width:1100px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:20px}
@@ -19,7 +19,7 @@ h1{font-size:28px;margin:0}.sub{color:var(--dim);margin:2px 0 8px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
 .card h2{font-size:17px;margin:0 0 8px}
 label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
-textarea,input[type=text],select{width:100%;font-size:16px;font-family:inherit;color:var(--ink);background:#0d0608;border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea,input[type=text],select{width:100%;font-size:16px;font-family:inherit;color:var(--ink);background:#0f1115;border:1px solid var(--line);border-radius:10px;padding:10px}
 textarea{min-height:110px;resize:vertical}#urdu{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;line-height:2.1}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -33,18 +33,17 @@ input[type=range]{width:100%}
 .ig{position:absolute;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 6px,transparent 6px 12px)}
 .ig.r{right:0;top:44%;width:14.8%;bottom:0}.ig.b{left:0;right:14.8%;bottom:0;height:23%}.ig.t{left:0;right:0;top:0;height:11%}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--rose)}
-#status{min-height:22px;color:#ffb3bf;text-align:center}.note{color:var(--dim);font-size:13px}
+#status{min-height:22px;color:#a9c0ff;text-align:center}.note{color:var(--dim);font-size:13px}
 </style>
 </head>
 <body>
 <main>
 <section>
-  <h1>Gloomlit Reels</h1>
+  <h1>Reel Maker</h1>
   <p class="sub">Write your poem, pick a look, make a reel. Free, works offline.</p>
 
   <div class="card"><h2>1 · Your text</h2>
-    <textarea id="roman" placeholder="Type your poem or quote…">Tum jante ho mujhe kya pasand hai??
-Tum — aur bas itna hi kaafi hai</textarea>
+    <textarea id="roman" placeholder="Type your poem or quote…"></textarea>
     <label for="urdu">Urdu (optional)</label>
     <textarea id="urdu" dir="rtl"></textarea>
     <div class="row" style="margin-top:8px"><button id="toUrdu" type="button">Make Urdu</button><button id="noUrdu" type="button">No Urdu</button></div>
@@ -54,9 +53,9 @@ Tum — aur bas itna hi kaafi hai</textarea>
   <div class="card"><h2>2 · Look</h2>
     <div class="row" id="presets"></div>
     <div class="grid2">
-      <div><label>Background</label><div class="sw"><input type="color" id="bg" value="#000000"><span class="note">or a photo ↓</span></div></div>
-      <div><label>Text colour</label><div class="sw"><input type="color" id="fg" value="#f0f0f0"></div></div>
-      <div><label>Accent colour</label><div class="sw"><input type="color" id="acc" value="#e8344f"></div></div>
+      <div><label>Background</label><div class="sw"><input type="color" id="bg" value="#ffffff"><span class="note">or a photo ↓</span></div></div>
+      <div><label>Text colour</label><div class="sw"><input type="color" id="fg" value="#1a1a1a"></div></div>
+      <div><label>Accent colour</label><div class="sw"><input type="color" id="acc" value="#4f7cff"></div></div>
       <div><label for="font">Font</label><select id="font"><option value="sans">Clean</option><option value="serif">Classic</option><option value="mono">Typewriter</option><option value="round">Rounded</option></select></div>
     </div>
     <label>Background photo (optional)</label><div class="row"><input type="file" id="bgFile" accept="image/*"><button class="chip" type="button" id="bgClear">Remove</button></div>
@@ -66,8 +65,8 @@ Tum — aur bas itna hi kaafi hai</textarea>
 
   <div class="card"><h2>3 · Name &amp; picture</h2>
     <div class="grid2">
-      <div><label for="name">Name</label><input type="text" id="name" value="Gloomlit"></div>
-      <div><label for="tag">Tag (optional)</label><input type="text" id="tag" value="Mohabbat"></div>
+      <div><label for="name">Name</label><input type="text" id="name" placeholder="Your name or page"></div>
+      <div><label for="tag">Tag (optional)</label><input type="text" id="tag" placeholder="e.g. Love"></div>
     </div>
     <label>Profile picture</label><div class="row" id="avs"></div>
     <input type="file" id="avFile" accept="image/*" hidden>
@@ -79,7 +78,7 @@ Tum — aur bas itna hi kaafi hai</textarea>
       <div><label for="anim">Text animation</label><select id="anim"><option value="none">None</option><option value="fade">Fade in</option><option value="lines">Line by line</option></select></div>
     </div>
     <label><input type="checkbox" id="endOn" checked> End card</label>
-    <input type="text" id="endTxt" value="Follow for more shayari">
+    <input type="text" id="endTxt" value="Follow for more">
   </div>
 </section>
 
@@ -94,21 +93,21 @@ Tum — aur bas itna hi kaafi hai</textarea>
 </main>
 
 <script src="../translit.js"></script>
-<script src="rose.js"></script>
 <script>
 {
 const W=1080,H=1920,$=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
 const URDU='"Noto Nastaliq Urdu",serif';
 const FONTS={sans:'Arial,"Helvetica Neue",sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Courier New",Courier,monospace',round:'"Arial Rounded MT Bold","Trebuchet MS",sans-serif'};
-const PRESETS=[["Gloomlit","#000000","#f0f0f0","#e8344f","sans"],["Minimal","#ffffff","#1a1a1a","#1a1a1a","serif"],["Night","#0b1530","#e8eeff","#8fb0ff","sans"],["Rose","#3a0a14","#ffe8ec","#ff8c9e","serif"],["Gold","#120e06","#f5e6c4","#d9b45a","serif"],["Mint","#0c2420","#e6fff7","#78dcb4","round"]];
-let st={align:"left",av:"rose",bgImg:null,avImg:null};
+const PRESETS=[["Minimal","#ffffff","#1a1a1a","#4f7cff","sans"],["Paper","#f4ecdf","#2b2420","#a0522d","serif"],["Night","#0b1530","#e8eeff","#8fb0ff","sans"],["Ink","#1b1b1b","#fafafa","#f2c14e","mono"],["Gold","#120e06","#f5e6c4","#d9b45a","serif"],["Mint","#0c2420","#e6fff7","#78dcb4","round"]];
+const lerp=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+let st={align:"left",av:"letter",bgImg:null,avImg:null};
 // ---- UI builders ----
 function chips(box,items,key,cb){box.innerHTML="";items.forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=l;
   b.onclick=()=>{st[key]=v;[...box.children].forEach(x=>x.setAttribute("aria-pressed",x===b));cb&&cb(v);layout();save()};b.setAttribute("aria-pressed",st[key]===v);box.appendChild(b)})}
 PRESETS.forEach(([n,bg,fg,acc,f])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=n;b.style.background=bg;b.style.color=fg;b.style.borderColor=acc;
   b.onclick=()=>{$("bg").value=bg;$("fg").value=fg;$("acc").value=acc;$("font").value=f;st.bgImg=null;layout();save()};$("presets").appendChild(b)});
 chips($("aligns"),[["left","Left"],["center","Centre"]],"align");
-chips($("avs"),[["rose","Animated rose"],["photo","My photo"],["none","None"]],"av",v=>{if(v==="photo"&&!st.avImg)$("avFile").click()});
+chips($("avs"),[["letter","First letter"],["photo","My photo"],["none","None"]],"av",v=>{if(v==="photo"&&!st.avImg)$("avFile").click()});
 function loadImg(file,cb){if(!file)return;const im=new Image();im.onload=()=>{cb(im);layout()};im.src=URL.createObjectURL(file)}
 $("bgFile").onchange=e=>loadImg(e.target.files[0],im=>st.bgImg=im);
 $("bgClear").onclick=()=>{st.bgImg=null;$("bgFile").value="";layout()};
@@ -135,14 +134,14 @@ function layout(){
   const headW=(AV?AV+2*RP+24:0)+(name?tl(name,fN):0)+(tag?24+tl(tag,fG)+36:0);
   const bw=Math.min(SW,Math.max(headW,...lines.map(l=>tl(l,fT)),...ul.map(l=>tl(l,fU))));
   L={fT,fU,fN,fG,lines,ul,lh,ulh,AV,RP,name,tag,headH,bw,top:Math.max(SY-40,SY+SH/2-blockH/2),margin:Math.floor(SX+(SW-bw)/2),
-     fg:hex($("fg").value),acc:hex($("acc").value),bg:$("bg").value,center:st.align==="center"};
+     fg:hex($("fg").value),acc:hex($("acc").value),bg:$("bg").value,bgLight:hex($("bg").value).reduce((x,y)=>x+y)>380,center:st.align==="center"};
 }
-function ring(cx,cy,av,t){const k=av/100,R=av/2+8*k,[a,b,c]=L.acc;let g;
-  if(ctx.createConicGradient){g=ctx.createConicGradient(t*3,cx,cy);g.addColorStop(0,`rgb(${Math.min(255,a+90)},${Math.min(255,b+90)},${Math.min(255,c+90)})`);g.addColorStop(.5,`rgb(${a},${b},${c})`);g.addColorStop(1,`rgb(${Math.min(255,a+90)},${Math.min(255,b+90)},${Math.min(255,c+90)})`)}else g=`rgb(${a},${b},${c})`;
-  ctx.save();ctx.strokeStyle=g;ctx.lineWidth=5*k;ctx.shadowColor=`rgba(${a},${b},${c},.9)`;ctx.shadowBlur=16*k;for(let i=0;i<2;i++){ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke()}ctx.restore()}
+function ring(cx,cy,av){const [r,g,b]=L.acc;ctx.save();ctx.strokeStyle=`rgb(${r},${g},${b})`;ctx.lineWidth=4*av/100;ctx.beginPath();ctx.arc(cx,cy,av/2+5*av/100,0,7);ctx.stroke();ctx.restore()}
 function avatar(cx,cy,av,t){
-  if(st.av==="rose"){ring(cx,cy,av,t);drawRose(t);ctx.save();ctx.beginPath();ctx.arc(cx,cy,av/2,0,7);ctx.clip();ctx.drawImage(rc,cx-av/2,cy-av/2,av,av);ctx.restore()}
-  else if(st.av==="photo"&&st.avImg){ring(cx,cy,av,t);const im=st.avImg,s=Math.min(im.width,im.height),z=1.04+.04*Math.sin(t*1.5);
+  if(st.av==="letter"){ring(cx,cy,av);ctx.fillStyle=`rgb(${L.acc})`;ctx.beginPath();ctx.arc(cx,cy,av/2,0,7);ctx.fill();
+    ctx.fillStyle=L.bgLight?"#fff":`rgb(${L.fg})`;ctx.font=`bold ${Math.round(av*.5)}px ${FONTS[$("font").value]}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="ltr";
+    ctx.fillText(((L.name||"?").trim()[0]||"?").toUpperCase(),cx,cy+av*.03);ctx.textAlign="left"}
+  else if(st.av==="photo"&&st.avImg){ring(cx,cy,av);const im=st.avImg,s=Math.min(im.width,im.height),z=1.04+.04*Math.sin(t*1.5);
     ctx.save();ctx.beginPath();ctx.arc(cx,cy,av/2,0,7);ctx.clip();ctx.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,cx-av*z/2,cy-av*z/2,av*z,av*z);ctx.restore()}}
 function background(t){ctx.fillStyle=L.bg;ctx.fillRect(0,0,W,H);
   if(st.bgImg){const im=st.bgImg,sc=Math.max(W/im.width,H/im.height)*(1.02+.02*Math.sin(t*.6));const w=im.width*sc,h=im.height*sc;
@@ -198,9 +197,9 @@ $("save").onclick=async()=>{if(!blob)return;const f=new File([blob],`reel.${ext}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=f.name;a.click()};
 // ---- remember settings ----
 const KEYS=["roman","urdu","bg","fg","acc","font","size","name","tag","dur","anim","endTxt"];
-function save(){try{localStorage.setItem("glr",JSON.stringify({v:Object.fromEntries(KEYS.map(k=>[k,$(k).value])),align:st.align,av:st.av==="photo"?"rose":st.av,end:$("endOn").checked}))}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem("glr")||"null");if(d){KEYS.forEach(k=>{if(d.v[k]!=null)$(k).value=d.v[k]});st.align=d.align||"left";st.av=d.av||"rose";$("endOn").checked=d.end!==false;
-  chips($("aligns"),[["left","Left"],["center","Centre"]],"align");chips($("avs"),[["rose","Animated rose"],["photo","My photo"],["none","None"]],"av",v=>{if(v==="photo"&&!st.avImg)$("avFile").click()})}}catch(e){}
+function save(){try{localStorage.setItem("reelmaker",JSON.stringify({v:Object.fromEntries(KEYS.map(k=>[k,$(k).value])),align:st.align,av:st.av==="photo"?"letter":st.av,end:$("endOn").checked}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem("reelmaker")||"null");if(d){KEYS.forEach(k=>{if(d.v[k]!=null)$(k).value=d.v[k]});st.align=d.align||"left";st.av=(d.av==="rose"?"letter":d.av)||"letter";$("endOn").checked=d.end!==false;
+  chips($("aligns"),[["left","Left"],["center","Centre"]],"align");chips($("avs"),[["letter","First letter"],["photo","My photo"],["none","None"]],"av",v=>{if(v==="photo"&&!st.avImg)$("avFile").click()})}}catch(e){}
 document.fonts.load(`40px ${URDU}`,"محبت").then(layout,layout);layout();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
