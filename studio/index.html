@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gloomlit Studio — Urdu poetry reels</title>
+<meta name="description" content="Gloomlit Studio makes Roman Urdu and Urdu poetry reels for Instagram in the Gloomlit style: animated profile picture, clean black design, ready to post.">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<meta property="og:title" content="Gloomlit Studio — Urdu poetry reels">
+<meta property="og:description" content="Poetry reels in your name and your style. Ready to post on Instagram.">
+<meta property="og:image" content="https://nightglow304.github.io/gloomlit/icons/icon-512.png">
+<style>
+@font-face{font-family:"Nastaliq";src:url("../fonts/NotoNastaliqUrdu.ttf") format("truetype");font-display:swap}
+:root{--bg:#0b0507;--panel:#160b0e;--line:#33181e;--ink:#f6eeee;--dim:#bba8ab;--rose:#e8344f;--rose2:#ff8c6e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:rgba(11,5,7,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:18px}
+.brand img{width:34px;height:34px;border-radius:50%;box-shadow:0 0 14px rgba(255,70,70,.6)}
+nav .links{display:flex;gap:18px;font-size:15px}
+nav .links a{text-decoration:none;color:var(--dim)}nav .links a:hover{color:var(--ink)}
+@media(max-width:640px){nav .links a:not(.cta){display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;font-weight:700;text-decoration:none;border:1.5px solid var(--rose);cursor:pointer;font-size:16px;background:transparent;color:var(--ink)}
+.btn.main{background:var(--rose);color:#fff}
+.btn:focus-visible{outline:2px solid var(--rose2);outline-offset:3px}
+nav .cta{min-height:40px;padding:0 16px;font-size:15px;color:#fff!important;background:var(--rose);border-radius:20px;display:inline-flex;align-items:center;text-decoration:none;font-weight:700}
+
+/* hero */
+.hero{padding:56px 0 40px;background:radial-gradient(60% 70% at 75% 40%,rgba(232,52,79,.22),transparent 70%)}
+.hero .wrap{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.hero .wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center}}
+.hero h1{font-size:clamp(36px,6vw,54px);line-height:1.05;margin:0 0 14px}
+.hero .ur{font-family:"Nastaliq",serif;color:#ff9fae;font-size:26px;line-height:2;margin:0 0 4px}
+.hero p.lead{color:var(--dim);font-size:19px;max-width:34em;margin:0 0 24px}
+.hero .row{display:flex;flex-wrap:wrap;gap:12px}
+.phones{display:flex;gap:14px;justify-content:center}
+.phone{width:31%;max-width:190px;aspect-ratio:9/16;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.phone:nth-child(2){transform:translateY(-18px)}
+.phone video{width:100%;height:100%;object-fit:cover;display:block}
+
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 8px}
+.sub{color:var(--dim);margin:0 0 28px;max-width:40em}
+
+/* packages */
+.plans{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column}
+.plan.pop{border:2px solid var(--rose);position:relative}
+.badge{position:absolute;top:-13px;left:22px;background:var(--rose);color:#fff;font-size:13px;font-weight:700;padding:3px 12px;border-radius:12px}
+.plan h3{margin:0;font-size:22px}
+.price{font-size:40px;font-weight:800;margin:8px 0 2px}
+.price small{font-size:15px;color:var(--dim);font-weight:400}
+.plan .for{color:var(--dim);margin:0 0 14px;font-size:15px}
+.plan ul{list-style:none;padding:0;margin:0 0 22px;flex:1}
+.plan li{padding:6px 0 6px 28px;position:relative;border-bottom:1px solid var(--line);font-size:16px}
+.plan li:last-child{border:0}
+.plan li::before{content:"";position:absolute;left:4px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--rose);box-shadow:0 0 8px var(--rose)}
+.plan .btn{width:100%}
+.pay-note{color:var(--dim);font-size:14px;margin:16px 0 0;text-align:center}
+
+/* steps */
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.step b{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:6px}
+.step b::before{counter-increment:s;content:counter(s);display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--rose);color:#fff;font-size:16px;flex:none}
+.step p{margin:0;color:var(--dim);font-size:15px}
+
+/* series */
+.series{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.s{text-align:center}
+.s img{width:100%;max-width:150px;border-radius:50%;display:block;margin:0 auto 6px}
+.s span{font-weight:700}
+.s small{display:block;color:var(--dim);font-size:14px}
+
+/* faq */
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 10px}
+summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:700;min-height:52px;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--rose);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:0;padding:0 20px 18px;color:var(--dim)}
+
+.final{text-align:center;background:radial-gradient(50% 80% at 50% 0%,rgba(232,52,79,.2),transparent 70%)}
+.final img{width:84px;height:84px;border-radius:50%;box-shadow:0 0 30px rgba(255,70,70,.6);border:3px solid var(--rose2)}
+footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom));color:var(--dim);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img src="../icons/icon-192.png" alt="">Gloomlit Studio</a>
+  <div class="links"><a href="#offers">Offers</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a class="cta" href="#offers">Order</a></div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <p class="ur">شاعری، آپ کے انداز میں</p>
+    <h1>Poetry reels in your name, ready to post.</h1>
+    <p class="lead">Roman Urdu and Urdu shayari reels with an animated glowing profile picture, a clean black design and text placed so Instagram's buttons never hide it.</p>
+    <div class="row"><a class="btn main" href="#offers">See offers</a><a class="btn" data-dm href="#">Ask on Instagram</a></div>
+  </div>
+  <div class="phones" aria-label="Example reels">
+    <div class="phone"><video src="media/reel-dosti.mp4" poster="media/reel-dosti.jpg" autoplay muted loop playsinline></video></div>
+    <div class="phone"><video src="media/reel-mohabbat.mp4" poster="media/reel-mohabbat.jpg" autoplay muted loop playsinline></video></div>
+    <div class="phone"><video src="media/reel-deen.mp4" poster="media/reel-deen.jpg" autoplay muted loop playsinline></video></div>
+  </div>
+</div></header>
+
+<section id="offers"><div class="wrap">
+  <h2>Offers</h2>
+  <p class="sub">Pick what you need. Every reel is 6 seconds, 1080×1920, made for Instagram Reels and TikTok.</p>
+  <div class="plans" id="plans"></div>
+  <p class="pay-note" id="payNote">Payment first, then delivery in 1–2 days. Questions? <a data-dm href="#">Message me on Instagram</a>.</p>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="sub">Simple, no apps or accounts needed.</p>
+  <div class="steps">
+    <div class="step"><b>Choose</b><p>Pick a package above.</p></div>
+    <div class="step"><b>Pay</b><p>Pay securely with the button, or message me to arrange payment.</p></div>
+    <div class="step"><b>Send details</b><p>DM me your name, your poems (Roman Urdu) and your favourite colour.</p></div>
+    <div class="step"><b>Receive</b><p>Your reels arrive in 1–2 days, ready to post.</p></div>
+  </div>
+</div></section>
+
+<section id="series"><div class="wrap">
+  <h2>Six moods, six colours</h2>
+  <p class="sub">Every reel gets a series tag and matching highlight cover, so your profile looks organised.</p>
+  <div class="series">
+    <div class="s"><img src="media/hl-mohabbat.png" alt="Mohabbat cover"><span>Mohabbat</span><small>love</small></div>
+    <div class="s"><img src="media/hl-dard.png" alt="Dard cover"><span>Dard</span><small>pain</small></div>
+    <div class="s"><img src="media/hl-dosti.png" alt="Dosti cover"><span>Dosti</span><small>friendship</small></div>
+    <div class="s"><img src="media/hl-deen.png" alt="Deen cover"><span>Deen</span><small>faith</small></div>
+    <div class="s"><img src="media/hl-sabr.png" alt="Sabr cover"><span>Sabr</span><small>patience</small></div>
+    <div class="s"><img src="media/hl-zindagi.png" alt="Zindagi cover"><span>Zindagi</span><small>life</small></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Do you write the poetry, or do I?</summary><p>Send your own poems, or choose lines from famous poets like Ghalib and Iqbal. You can also ask me to write original lines for you.</p></details>
+  <details><summary>Will the reels have Urdu script too?</summary><p>Yes, if you want: Roman Urdu on top and Nastaliq Urdu below. Or Roman Urdu only.</p></details>
+  <details><summary>Do you add music?</summary><p>No. You add a trending sound yourself in Instagram, which helps your reach the most.</p></details>
+  <details><summary>Do you guarantee views or followers?</summary><p>No one can honestly promise that. I make reels that look professional and are easy to read; views depend on Instagram, your audio and how often you post.</p></details>
+  <details><summary>How do I pay?</summary><p>With the payment button on each package, or message me on Instagram and we arrange it. Work starts once payment is received.</p></details>
+  <details><summary>How do I receive my reels?</summary><p>As video files in an Instagram DM (or another way we agree), ready to save and post.</p></details>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <img src="../icons/icon-192.png" alt="">
+  <h2 style="margin-top:16px">Ready for your own reels?</h2>
+  <p class="sub" style="margin:0 auto 22px">Message me with the package you want. I reply within a day.</p>
+  <a class="btn main" data-dm href="#">Message Gloomlit on Instagram</a>
+</div></section>
+
+<footer>Gloomlit Studio · Urdu poetry reels · <a href="https://www.instagram.com/gloom.lit/">@gloom.lit</a></footer>
+
+<script>
+{
+// ===== EDIT HERE: prices and payment links =====
+// Paste a Stripe / Ko-fi / PayPal payment link into "pay" to show a "Buy" button.
+// Leave "pay" empty ("") and the button becomes "Order via Instagram".
+const INSTAGRAM = "gloom.lit";
+const PLANS = [
+  {name:"Reel Pack", price:"€10", unit:"10 reels", pay:"",
+   for:"Start posting today.",
+   items:["10 reels with your name","Your poems in Roman Urdu","Urdu script below (optional)","Your colour and series tags","Animated glowing profile picture","Text placed clear of Instagram's buttons"]},
+  {name:"Starter Bundle", price:"€15", unit:"one time", pay:"", popular:true,
+   for:"Reels plus a profile that stands out.",
+   items:["Everything in Reel Pack","Bio text written for you","6 highlight covers in your colours","A simple 2-week posting plan"]},
+  {name:"Profile Setup", price:"€8", unit:"one time", pay:"",
+   for:"Make your page look professional.",
+   items:["Bio text written for you","6 highlight covers in your colours","Pinned-post advice","Posting times and hashtag tips"]},
+];
+// ===============================================
+const dm="https://ig.me/m/"+INSTAGRAM;
+document.querySelectorAll("[data-dm]").forEach(a=>{a.href=dm;a.target="_blank";a.rel="noopener"});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("plans").innerHTML=PLANS.map(p=>{
+  const link=p.pay&&/^https:\/\//.test(p.pay)?p.pay:dm, label=p.pay?`Buy — ${p.price}`:"Order via Instagram";
+  return `<div class="plan${p.popular?" pop":""}">${p.popular?'<span class="badge">Most popular</span>':""}
+  <h3>${esc(p.name)}</h3><div class="price">${esc(p.price)} <small>${esc(p.unit)}</small></div>
+  <p class="for">${esc(p.for)}</p><ul>${p.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
+  <a class="btn${p.popular?" main":""}" href="${esc(link)}" target="_blank" rel="noopener">${esc(label)}</a></div>`}).join("");
+}
+</script>
+</body>
+</html>
