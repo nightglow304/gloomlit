@@ -1,5 +1,5 @@
 // keeps the app working offline
-const CACHE = "gloomlit-v2";
+const CACHE = "gloomlit-v3";
 const FILES = ["./", "index.html", "translit.js", "manifest.webmanifest", "fonts/NotoNastaliqUrdu.ttf",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

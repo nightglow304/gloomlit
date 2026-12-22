@@ -78,6 +78,8 @@ Jahan izzat na mil paaye wahan chahat haar jati hai</textarea>
   <label>Series</label>
   <div class="chips" id="themes"></div>
 
+  <label for="size">Text size <span id="sizeVal" class="note"></span></label>
+  <input type="range" id="size" min="30" max="60" value="42" style="width:100%;accent-color:#e8344f">
   <label><input type="checkbox" id="endcard" checked style="width:20px;height:20px;vertical-align:middle;margin-right:8px">“Follow Gloomlit” end card</label>
 </section>
 
@@ -182,10 +184,10 @@ function layout(){
   // if a line is only a bit too long, shrink the text slightly (42px -> 36px) instead of breaking the line
   const fit=(txt,big,small,face)=>{const ls=txt.split("\n").map(x=>x.trim()).filter(Boolean);let px=big;
     while(px>small&&ls.some(l=>tl(l,`${px}px ${face}`)>SW))px--;return `${px}px ${face}`};
-  F_TEXT=fit($("roman").value,42,36,SANS);F_URDU=fit($("urdu").value,40,34,URDU);
+  const big=+$("size").value;$("sizeVal").textContent=big+"px";F_TEXT=fit($("roman").value,big,big-6,SANS);F_URDU=fit($("urdu").value,Math.round(big*.95),Math.round(big*.95)-6,URDU);const tpx=parseInt(F_TEXT);
   const lines=wrap($("roman").value,SW,F_TEXT),ul=$("urdu").value.trim()?wrap($("urdu").value,SW,F_URDU):[];
   const name=poetName();let npx=36;while(npx>24&&AV0+2*RP0+24+tl(name,`bold ${npx}px ${SANS}`)+24+tl(THEMES[theme][0],F_TAG)+36>SW)npx-=2;const nameF=`bold ${npx}px ${SANS}`;
-  const [tag,acc]=THEMES[theme],AV=100,RP=13,lh=58,ulh=92,gap=ul.length?34:0;
+  const [tag,acc]=THEMES[theme],AV=100,RP=13,lh=Math.round(tpx*1.38),ulh=Math.round(tpx*2.2),gap=ul.length?34:0;
   const textH=lines.length*lh+(ul.length?gap+ul.length*ulh:0),blockH=AV+2*RP+22+textH,top=Math.max(SY-40,SY+SH/2-blockH/2);
   const headW=AV+2*RP+24+tl(name,nameF)+24+tl(tag,F_TAG)+36;
   const bw=Math.max(headW,...lines.map(l=>tl(l,F_TEXT)),...ul.map(l=>tl(l,F_URDU)));
@@ -224,9 +226,9 @@ function frame(t){
 // ---- live preview ----
 let recording=false,t0=performance.now();
 function loop(now){if(!recording)frame(((now-t0)/1000)%DUR);requestAnimationFrame(loop)}
-function saveDraft(){try{localStorage.setItem("gl-draft",JSON.stringify({roman:$("roman").value,urdu:$("urdu").value,theme,poet,other:$("poetOther").value,end:$("endcard").checked}))}catch(e){}}
-try{const d=JSON.parse(localStorage.getItem("gl-draft")||"null");if(d){$("roman").value=d.roman;$("urdu").value=d.urdu;theme=d.theme|0;poet=Math.min(d.poet|0,POETS.length-1);$("poetOther").value=d.other||"";paintPoets();$("endcard").checked=d.end!==false;paintChips()}}catch(e){}
-["roman","urdu","poetOther"].forEach(id=>$(id).addEventListener("input",()=>{layout();saveDraft()}));$("endcard").addEventListener("change",saveDraft);
+function saveDraft(){try{localStorage.setItem("gl-draft",JSON.stringify({roman:$("roman").value,urdu:$("urdu").value,theme,poet,other:$("poetOther").value,end:$("endcard").checked,size:$("size").value}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem("gl-draft")||"null");if(d){$("roman").value=d.roman;$("urdu").value=d.urdu;theme=d.theme|0;poet=Math.min(d.poet|0,POETS.length-1);$("poetOther").value=d.other||"";paintPoets();$("endcard").checked=d.end!==false;if(d.size)$("size").value=d.size;paintChips()}}catch(e){}
+["roman","urdu","poetOther","size"].forEach(id=>$(id).addEventListener("input",()=>{layout();saveDraft()}));$("endcard").addEventListener("change",saveDraft);
 document.fonts.load(`40px ${URDU}`,"محبت").then(layout,layout);
 layout();requestAnimationFrame(loop);
 
